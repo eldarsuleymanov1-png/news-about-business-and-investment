@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { revalidateAll } from '@/hooks/revalidate'
 import { adminOnly } from '@/access/roles'
 
 /** Общие настройки сайта и выходные данные издания (ТЗ, 9). */
@@ -7,19 +8,31 @@ export const SiteSettings: GlobalConfig = {
   label: { uk: 'Налаштування сайту', en: 'Site settings' },
   admin: { group: { uk: 'Налаштування', en: 'Settings' } },
   access: { read: () => true, update: adminOnly },
+  hooks: { afterChange: [revalidateAll] },
   fields: [
     {
       name: 'siteName',
       type: 'text',
       required: true,
-      defaultValue: 'InvestNews',
+      defaultValue: 'Invest Venture',
       localized: true,
       label: { uk: 'Назва видання', en: 'Publication name' },
+    },
+    {
+      name: 'shortName',
+      type: 'text',
+      required: true,
+      defaultValue: 'IV',
+      label: { uk: 'Короткий знак (логотип, іконка)', en: 'Short mark (logo, icon)' },
+      admin: { description: { uk: '1–3 символи', en: '1–3 characters' } },
+      validate: (v: unknown) =>
+        (typeof v === 'string' && v.length >= 1 && v.length <= 3) || '1–3 символи',
     },
     {
       name: 'tagline',
       type: 'text',
       localized: true,
+      defaultValue: 'Інвестиції та бізнес. Перевіряємо, перш ніж радити.',
       label: { uk: 'Підзаголовок', en: 'Tagline' },
     },
     {
